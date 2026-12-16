@@ -1,3 +1,8 @@
+# fly.toml app configuration file generated for pure-java-sudoku on 2026-12-16T18:34:24Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
 app = 'pure-java-sudoku'
 primary_region = 'iad'
 
@@ -5,8 +10,8 @@ primary_region = 'iad'
   dockerfile = 'Dockerfile'
 
 [env]
-  PORT = '8080'
   JAVA_TOOL_OPTIONS = '-XX:MaxRAMPercentage=75.0'
+  PORT = '8080'
 
 [http_service]
   internal_port = 8080
