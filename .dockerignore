@@ -1,0 +1,4 @@
+.git
+backend/out
+best_times.json
+*.class
