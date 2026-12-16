@@ -1,0 +1,13 @@
+# Compiled Java classes
+backend/out/
+*.class
+
+# Local runtime personal best records
+best_times.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml

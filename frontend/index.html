@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sudoku — Pure Java Puzzle Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Subtle decorative background grid canvas -->
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span class="accent"></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="brand-text">
+          <h1>Sudoku</h1>
+          <span class="brand-tag">Pure Java Edition</span>
+        </div>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Header navigation">
+        <button id="howToPlayBtn" class="nav-pill" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>How to Play</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Centered Puzzle Studio -->
+  <main class="app-shell">
+    <!-- Top Control Strip: Difficulty Pills + New Game -->
+    <section class="toolbar-card" aria-label="Game difficulty and new game controls">
+      <div class="difficulty-group" role="tablist" aria-label="Select difficulty">
+        <button class="diff-pill active" data-difficulty="easy" role="tab" aria-selected="true" type="button">
+          Easy
+        </button>
+        <button class="diff-pill" data-difficulty="medium" role="tab" aria-selected="false" type="button">
+          Medium
+        </button>
+        <button class="diff-pill" data-difficulty="hard" role="tab" aria-selected="false" type="button">
+          Hard
+        </button>
+      </div>
+
+      <button id="newGameBtn" class="btn-primary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>New Game</span>
+      </button>
+    </section>
+
+    <!-- Balanced Two-Column Game Workspace -->
+    <section class="workspace-grid">
+      <!-- Left Card: HUD + 9x9 Interactive Board -->
+      <div class="board-card">
+        <!-- HUD Strip: Timer + Pause + Personal Best + Status -->
+        <div class="hud-bar">
+          <div class="hud-left">
+            <button id="timerPauseBtn" class="hud-pill timer-pill" type="button" title="Pause or resume game (Space)" aria-label="Pause or resume timer">
+              <span id="timerPauseIcon" class="pill-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+                </svg>
+              </span>
+              <span id="timerDisplay" class="mono-num">00:00</span>
+            </button>
+
+            <div class="hud-pill best-pill" title="Personal best time for current difficulty">
+              <span class="pill-icon trophy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                  <path d="M4 22h16"></path>
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+              </span>
+              <span class="hud-label">Best</span>
+              <span id="bestTimeDisplay" class="mono-num">--:--</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div id="statusBadge" class="status-pill status-ok" aria-live="polite">
+              <span class="status-dot"></span>
+              <span id="statusText">Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9x9 Board Wrapper + Pause Overlay -->
+        <div class="board-stage">
+          <div id="sudokuBoard" class="sudoku-board" role="grid" aria-label="9 by 9 Sudoku board">
+            <!-- 81 cells populated dynamically by app.js -->
+          </div>
+
+          <!-- Stylish Pause Overlay -->
+          <div id="pauseOverlay" class="pause-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+            <div class="pause-card">
+              <div class="pause-icon-ring" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" rx="1.5"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1.5"></rect>
+                </svg>
+              </div>
+              <h2 id="pauseTitle">Game Paused</h2>
+              <p>The board is hidden while the timer is frozen. Take a breather!</p>
+              <button id="resumeBtn" class="btn-primary btn-large" type="button">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <span>Resume Game</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Subtle Loading Overlay -->
+          <div id="loadingOverlay" class="loading-overlay hidden" aria-live="polite">
+            <div class="spinner"></div>
+            <span>Generating puzzle in Java…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Card: Tactile Controls, Number Pad & Quick Help -->
+      <aside class="controls-card" aria-label="Game controls and number pad">
+        <!-- Quick Action Tiles -->
+        <div class="action-grid">
+          <button id="hintBtn" class="action-tile tile-hint" type="button" title="Get a valid move from the Java solver (H)">
+            <span id="hintCountBadge" class="tile-badge">0</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M12 2a7 7 0 0 0-4 12.74V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.26A7 7 0 0 0 12 2Z"></path>
+            </svg>
+            <span>Hint</span>
+          </button>
+
+          <button id="eraseBtn" class="action-tile" type="button" title="Clear selected cell (Backspace / Delete)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path>
+              <path d="M22 21H7"></path>
+              <path d="m5 11 9 9"></path>
+            </svg>
+            <span>Erase</span>
+          </button>
+
+          <button id="undoBtn" class="action-tile" type="button" title="Undo last move (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7v6h6"></path>
+              <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+            </svg>
+            <span>Undo</span>
+          </button>
+
+          <button id="pauseBtn" class="action-tile tile-pause" type="button" title="Pause game (Space)">
+            <svg id="pauseBtnSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <span id="pauseBtnLabel">Pause</span>
+          </button>
+        </div>
+
+        <!-- Tactile Number Pad -->
+        <div class="numpad-section">
+          <div class="section-header">
+            <span class="section-title">Number Pad</span>
+            <span id="progressLabel" class="section-meta">0 / 81 filled</span>
+          </div>
+
+          <div id="numpadGrid" class="numpad-grid" role="group" aria-label="Number input pad">
+            <button class="num-key" data-num="1" type="button"><span class="num-digit">1</span><span class="num-left" data-left="1"></span></button>
+            <button class="num-key" data-num="2" type="button"><span class="num-digit">2</span><span class="num-left" data-left="2"></span></button>
+            <button class="num-key" data-num="3" type="button"><span class="num-digit">3</span><span class="num-left" data-left="3"></span></button>
+            <button class="num-key" data-num="4" type="button"><span class="num-digit">4</span><span class="num-left" data-left="4"></span></button>
+            <button class="num-key" data-num="5" type="button"><span class="num-digit">5</span><span class="num-left" data-left="5"></span></button>
+            <button class="num-key" data-num="6" type="button"><span class="num-digit">6</span><span class="num-left" data-left="6"></span></button>
+            <button class="num-key" data-num="7" type="button"><span class="num-digit">7</span><span class="num-left" data-left="7"></span></button>
+            <button class="num-key" data-num="8" type="button"><span class="num-digit">8</span><span class="num-left" data-left="8"></span></button>
+            <button class="num-key" data-num="9" type="button"><span class="num-digit">9</span><span class="num-left" data-left="9"></span></button>
+            <button class="num-key num-key-erase" data-num="0" type="button" aria-label="Erase cell">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+                <line x1="18" y1="9" x2="12" y2="15"></line>
+                <line x1="12" y1="9" x2="18" y2="15"></line>
+              </svg>
+              <span class="erase-text">Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Personal Best Records Card -->
+        <div class="records-card">
+          <div class="section-header">
+            <span class="section-title">Personal Bests</span>
+            <span class="section-meta">Saved on server</span>
+          </div>
+          <div class="records-row">
+            <div class="record-chip" data-record-diff="easy">
+              <span class="record-diff">Easy</span>
+              <strong id="recordEasy" class="mono-num">--:--</strong>
+            </div>
+            <div class="record-chip" data-record-diff="medium">
+              <span class="record-diff">Medium</span>
+              <strong id="recordMedium" class="mono-num">--:--</strong>
+            </div>
+            <div class="record-chip" data-record-diff="hard">
+              <span class="record-diff">Hard</span>
+              <strong id="recordHard" class="mono-num">--:--</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcuts & First-Time Quick Link -->
+        <div class="helper-footer">
+          <p class="shortcuts-line">
+            <kbd>↑↓←→</kbd> Move &middot; <kbd>1–9</kbd> Fill &middot; <kbd>Del</kbd> Erase &middot; <kbd>Space</kbd> Pause
+          </p>
+          <button id="quickGuideLink" class="text-link" type="button">
+            New to Sudoku? Read the quick beginner's guide &rarr;
+          </button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Beginner's "How to Play" Modal -->
+  <div id="howToPlayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card modal-guide">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">Beginner's Guide</span>
+          <h2 id="guideModalTitle">How to Play Sudoku</h2>
+        </div>
+        <button class="modal-close" data-close-modal="howToPlayModal" type="button" aria-label="Close guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="guide-intro">
+          Fill every empty square on the 9&times;9 board with digits <strong>1 through 9</strong> so there are <strong>no repeats</strong> in any row, column, or 3&times;3 box. No math required—pure logic!
+        </p>
+
+        <!-- Section 1: 3 Core Rules with Mini Visual Diagrams -->
+        <h3 class="guide-section-title">1. The Three Golden Rules</h3>
+        <div class="rules-visual-grid">
+          <!-- Rule 1: Row -->
+          <div class="rule-diagram-card">
+            <div class="mini-diagram mini-row" aria-hidden="true">
+              <span>5</span><span>3</span><span class="hl">4</span><span>6</span><span>7</span><span>8</span><span>9</span><span>1</span><span>2</span>
+            </div>
+            <h4>Every Row</h4>
+            <p>Each horizontal row of 9 cells must contain <strong>1–9</strong> with zero repeats.</p>
+          </div>
+
+          <!-- Rule 2: Column -->
+          <div class="rule-diagram-card">
+            <div class="mini-diagram mini-col-wrap" aria-hidden="true">
+              <div class="mini-col">
+                <span>1</span><span>4</span><span class="hl">7</span><span>2</span><span>9</span>
+              </div>
+              <div class="mini-col-dots">&hellip; 3, 5, 6, 8</div>
+            </div>
+            <h4>Every Column</h4>
+            <p>Each vertical column of 9 cells must contain <strong>1–9</strong> with zero repeats.</p>
+          </div>
+
+          <!-- Rule 3: 3x3 Box -->
+          <div class="rule-diagram-card">
+            <div class="mini-diagram mini-box" aria-hidden="true">
+              <span>5</span><span>3</span><span>4</span>
+              <span>6</span><span class="hl">7</span><span>2</span>
+              <span>1</span><span>9</span><span>8</span>
+            </div>
+            <h4>Every 3&times;3 Box</h4>
+            <p>Each bold 3&times;3 subgrid must contain every digit <strong>1–9</strong> exactly once.</p>
+          </div>
+        </div>
+
+        <!-- Section 2: Controls -->
+        <h3 class="guide-section-title">2. Controls &amp; Tools</h3>
+        <div class="controls-guide-grid">
+          <div class="control-guide-item">
+            <span class="cg-badge">Click / Keys</span>
+            <span>Tap any blank cell and use the <strong>Number Pad</strong> or keyboard <kbd>1–9</kbd> and <kbd>Arrow</kbd> keys.</span>
+          </div>
+          <div class="control-guide-item">
+            <span class="cg-badge badge-rose">Erase / Undo</span>
+            <span>Clear mistakes with <strong>Erase</strong> (<kbd>Backspace</kbd>) or step back with <strong>Undo</strong> (<kbd>Ctrl+Z</kbd>).</span>
+          </div>
+          <div class="control-guide-item">
+            <span class="cg-badge badge-amber">Smart Hints</span>
+            <span>Stuck? Tap <strong>Hint</strong> (<kbd>H</kbd>) to ask the Java solver to reveal one valid cell.</span>
+          </div>
+          <div class="control-guide-item">
+            <span class="cg-badge badge-teal">Pause Timer</span>
+            <span>Press <strong>Pause</strong> (<kbd>Space</kbd>) anytime to freeze your clock and hide the board.</span>
+          </div>
+        </div>
+
+        <!-- Section 3: Beginner Tips -->
+        <h3 class="guide-section-title">3. Quick Beginner Tips</h3>
+        <ul class="tips-list">
+          <li>
+            <strong>Start with "almost full" lines &amp; boxes:</strong> Look for a row, column, or 3&times;3 box with only 1 or 2 empty squares—those missing numbers are the easiest wins!
+          </li>
+          <li>
+            <strong>Follow the matching highlights:</strong> Click any number on the board to illuminate every copy of that digit. Scan neighboring 3&times;3 boxes to spot where it still belongs.
+          </li>
+          <li>
+            <strong>Watch for soft rose alerts:</strong> If you accidentally place a duplicate digit in the same row, column, or box, both conflicting squares gently shake in rose so you can fix it right away.
+          </li>
+        </ul>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary btn-large" data-close-modal="howToPlayModal" type="button">
+          Got It, Let's Play!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Celebration Modal -->
+  <div id="winModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+    <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+    <div class="modal-card modal-win">
+      <div class="win-trophy-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+          <path d="M4 22h16"></path>
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+        </svg>
+      </div>
+
+      <div id="newBestBadge" class="new-best-badge hidden">
+        &#9733; New Personal Best!
+      </div>
+
+      <h2 id="winModalTitle">Puzzle Solved!</h2>
+      <p id="winSubtitle" class="win-subtitle">Clean logic from start to finish.</p>
+
+      <div class="win-stats-grid">
+        <div class="win-stat">
+          <span class="win-stat-label">Final Time</span>
+          <strong id="winTime" class="mono-num">00:00</strong>
+        </div>
+        <div class="win-stat">
+          <span class="win-stat-label">Difficulty</span>
+          <strong id="winDifficulty">Easy</strong>
+        </div>
+        <div class="win-stat">
+          <span class="win-stat-label">Hints Used</span>
+          <strong id="winHints" class="mono-num">0</strong>
+        </div>
+        <div class="win-stat">
+          <span class="win-stat-label">Personal Best</span>
+          <strong id="winBest" class="mono-num">--:--</strong>
+        </div>
+      </div>
+
+      <div class="win-actions">
+        <button id="playAgainBtn" class="btn-primary btn-large" type="button">
+          Play Again
+        </button>
+        <button class="btn-secondary btn-large" data-close-modal="winModal" type="button">
+          View Board
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
